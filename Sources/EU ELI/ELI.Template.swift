@@ -1,5 +1,5 @@
+public import IETF_RFC_6570
 public import RFC_3986
-public import RFC_6570
 
 extension ELI {
 

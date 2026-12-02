@@ -1,6 +1,6 @@
+import IETF_RFC_6570
 import ISO_8601
 public import RFC_3986
-import RFC_6570
 
 extension ELI {
 

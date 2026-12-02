@@ -29,12 +29,16 @@ let package = Package(
                 .product(name: "ISO 639", package: "iso-639"),
                 .product(name: "ISO 8601", package: "iso-8601"),
                 .product(name: "RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "RFC 6570", package: "ietf-rfc-6570"),
+                .product(name: "IETF RFC 6570", package: "ietf-rfc-6570"),
             ]
         ),
         .testTarget(
             name: "EU ELI Tests",
             dependencies: [
+                .product(name: "RFC 3986", package: "ietf-rfc-3986"),
+                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ISO 639", package: "iso-639"),
+                .product(name: "ISO 3166", package: "iso-3166"),
                 .target(name: "EU ELI")
             ]
         ),
