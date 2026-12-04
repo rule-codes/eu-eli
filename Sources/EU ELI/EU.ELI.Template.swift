@@ -1,33 +1,33 @@
 public import IETF_RFC_6570
 public import RFC_3986
 
-extension ELI {
+extension EU.ELI {
 
     public struct Template: Sendable, Hashable {
 
         public let base: IETF.RFC.`3986`.URI
 
-        public let segments: [ELI.Template.Segment]
+        public let segments: [Template.Segment]
 
-        public let dates: ELI.Template.Dates
+        public let dates: Template.Dates
 
         public let uriTemplate: IETF.RFC.`6570`.Template
 
         public init(
             base: IETF.RFC.`3986`.URI,
-            segments: [ELI.Template.Segment],
-            dates: ELI.Template.Dates = .basic
-        ) throws(ELI.Error) {
+            segments: [Template.Segment],
+            dates: Template.Dates = .basic
+        ) throws(Error) {
             guard base.scheme != nil, base.host != nil, base.query == nil, base.fragment == nil,
                 !base.value.hasSuffix("/")
             else {
                 throw .base(base.value)
             }
-            var names: Set<ELI.Component.Name> = []
+            var names: Set<Component.Name> = []
             for segment in segments {
                 switch segment {
                 case .literal(let literal):
-                    guard ELI.isToken(literal, parentheses: false) else {
+                    guard isToken(literal, parentheses: false) else {
                         throw .template(literal)
                     }
 
@@ -38,11 +38,11 @@ extension ELI {
 
                 case .subdivisions:
                     guard names.insert(.subdivision).inserted else {
-                        throw .template(ELI.Component.Name.subdivision.variable)
+                        throw .template(Component.Name.subdivision.variable)
                     }
                 }
             }
-            for (name, requirement) in [(ELI.Component.Name.month, ELI.Component.Name.year), (.day, .month)]
+            for (name, requirement) in [(Component.Name.month, Component.Name.year), (.day, .month)]
             where names.contains(name) && !names.contains(requirement) {
                 throw .missing(requirement)
             }
@@ -56,7 +56,7 @@ extension ELI {
                     text += "/{+" + name.variable + "}"
 
                 case .subdivisions:
-                    text += "{/" + ELI.Component.Name.subdivision.variable + "*}"
+                    text += "{/" + Component.Name.subdivision.variable + "*}"
                 }
             }
             do throws(IETF.RFC.`6570`.Error) {
@@ -71,20 +71,20 @@ extension ELI {
     }
 }
 
-extension ELI.Template {
+extension EU.ELI.Template {
 
-    internal init(unchecked base: IETF.RFC.`3986`.URI, segments: [ELI.Template.Segment], dates: ELI.Template.Dates) {
-        do throws(ELI.Error) {
-            self = try ELI.Template(base: base, segments: segments, dates: dates)
+    internal init(unchecked base: IETF.RFC.`3986`.URI, segments: [EU.ELI.Template.Segment], dates: EU.ELI.Template.Dates) {
+        do throws(EU.ELI.Error) {
+            self = try EU.ELI.Template(base: base, segments: segments, dates: dates)
         } catch {
             preconditionFailure("the EU's templates are well-formed")
         }
     }
 }
 
-extension ELI.Template {
+extension EU.ELI.Template {
 
-    internal var names: [ELI.Component.Name] {
+    internal var names: [EU.ELI.Component.Name] {
         segments.compactMap {
             if case .component(let name) = $0 { name } else { nil }
         }
@@ -95,7 +95,7 @@ extension ELI.Template {
     }
 }
 
-extension ELI.Template: CustomStringConvertible {
+extension EU.ELI.Template: CustomStringConvertible {
 
     public var description: String { uriTemplate.value }
 }

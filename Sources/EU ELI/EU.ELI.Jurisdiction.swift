@@ -1,6 +1,6 @@
 public import ISO_3166
 
-extension ELI {
+extension EU.ELI {
 
     public enum Jurisdiction: Sendable, Hashable {
 
@@ -10,11 +10,11 @@ extension ELI {
     }
 }
 
-extension ELI.Jurisdiction {
+extension EU.ELI.Jurisdiction {
 
-    public init(_ code: some StringProtocol) throws(ELI.Error) {
+    public init(_ code: some StringProtocol) throws(EU.ELI.Error) {
         let text = String(code)
-        guard !text.isEmpty, text.utf8.allSatisfy(ELI.isLetter) else {
+        guard !text.isEmpty, text.utf8.allSatisfy(EU.ELI.isLetter) else {
             throw .invalid(.jurisdiction, text)
         }
         guard text.utf8.count == 2 else {
@@ -36,7 +36,7 @@ extension ELI.Jurisdiction {
     }
 }
 
-extension ELI.Jurisdiction: CustomStringConvertible {
+extension EU.ELI.Jurisdiction: CustomStringConvertible {
 
     public var description: String { code }
 }

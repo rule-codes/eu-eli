@@ -1,4 +1,4 @@
-extension ELI {
+extension EU.ELI {
 
     public enum Component {}
 }

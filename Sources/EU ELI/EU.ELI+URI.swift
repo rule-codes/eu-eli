@@ -2,7 +2,7 @@ import IETF_RFC_6570
 import ISO_8601
 public import RFC_3986
 
-extension ELI {
+extension EU.ELI {
 
     public var uri: IETF.RFC.`3986`.URI {
         var variables: [String: IETF.RFC.`6570`.Variable] = [:]
@@ -12,20 +12,20 @@ extension ELI {
             }
         }
         if template.hasSubdivisions {
-            variables[ELI.Component.Name.subdivision.variable] = .list(components.subdivisions.map(\.text))
+            variables[Component.Name.subdivision.variable] = .list(components.subdivisions.map(\.text))
         }
         return template.uriTemplate.expand(variables: variables)
     }
 }
 
-extension ELI: CustomStringConvertible {
+extension EU.ELI: CustomStringConvertible {
 
     public var description: String { uri.value }
 }
 
-extension ELI {
+extension EU.ELI {
 
-    public init(_ uri: IETF.RFC.`3986`.URI, template: ELI.Template) throws(ELI.Error) {
+    public init(_ uri: IETF.RFC.`3986`.URI, template: Template) throws(Error) {
         let baseSegments = template.base.path?.segments.filter { !$0.isEmpty } ?? []
         guard uri.scheme == template.base.scheme, uri.host == template.base.host, uri.port == template.base.port,
             uri.query == nil, uri.fragment == nil
@@ -43,7 +43,7 @@ extension ELI {
             throw .segmentCount(rest.count)
         }
         let subdivisionCount = rest.count - fixed
-        var values: [ELI.Component.Name: String] = [:]
+        var values: [Component.Name: String] = [:]
         var subdivisions: [String] = []
         var index = 0
         for segment in template.segments {
@@ -63,19 +63,19 @@ extension ELI {
                 index += subdivisionCount
             }
         }
-        let components = try ELI.Components.parse(values, subdivisions: subdivisions, dates: template.dates)
+        let components = try Components.parse(values, subdivisions: subdivisions, dates: template.dates)
         try self.init(template: template, components: components)
     }
 }
 
-extension ELI.Components {
+extension EU.ELI.Components {
 
     internal static func parse(
-        _ values: [ELI.Component.Name: String],
+        _ values: [EU.ELI.Component.Name: String],
         subdivisions: [String],
-        dates: ELI.Template.Dates
-    ) throws(ELI.Error) -> ELI.Components {
-        try ELI.Components(
+        dates: EU.ELI.Template.Dates
+    ) throws(EU.ELI.Error) -> EU.ELI.Components {
+        try EU.ELI.Components(
             jurisdiction: try jurisdiction(values[.jurisdiction]),
             agent: try value(values[.agent], .agent),
             subagent: try value(values[.subagent], .subagent),
@@ -84,7 +84,7 @@ extension ELI.Components {
             subtype: try value(values[.subtype], .subtype),
             domain: try value(values[.domain], .domain),
             naturalIdentifier: try value(values[.naturalIdentifier], .naturalIdentifier),
-            subdivisions: try subdivisions.map { (text: String) throws(ELI.Error) -> ELI.Component.Value in
+            subdivisions: try subdivisions.map { (text: String) throws(EU.ELI.Error) -> EU.ELI.Component.Value in
                 guard let value = try value(text, .subdivision) else { throw .invalid(.subdivision, text) }
                 return value
             },
@@ -97,25 +97,25 @@ extension ELI.Components {
         )
     }
 
-    private static func value(_ text: String?, _ name: ELI.Component.Name) throws(ELI.Error) -> ELI.Component.Value? {
+    private static func value(_ text: String?, _ name: EU.ELI.Component.Name) throws(EU.ELI.Error) -> EU.ELI.Component.Value? {
         guard let text else { return nil }
-        do throws(ELI.Component.Value.Error) {
-            return try ELI.Component.Value(text)
+        do throws(EU.ELI.Component.Value.Error) {
+            return try EU.ELI.Component.Value(text)
         } catch {
             throw .invalid(name, text)
         }
     }
 
-    private static func jurisdiction(_ text: String?) throws(ELI.Error) -> ELI.Jurisdiction? {
+    private static func jurisdiction(_ text: String?) throws(EU.ELI.Error) -> EU.ELI.Jurisdiction? {
         guard let text else { return nil }
-        return try ELI.Jurisdiction(text)
+        return try EU.ELI.Jurisdiction(text)
     }
 
-    private static func date(year: String?, month: String?, day: String?) throws(ELI.Error) -> ISO.`8601`.CalendarDate.Reduced? {
+    private static func date(year: String?, month: String?, day: String?) throws(EU.ELI.Error) -> ISO.`8601`.CalendarDate.Reduced? {
         guard let year else { return nil }
         let yearNumber = try number(year, .year, digits: 4)
-        let monthNumber = try month.map { (text: String) throws(ELI.Error) -> Int in try number(text, .month, digits: 2) }
-        let dayNumber = try day.map { (text: String) throws(ELI.Error) -> Int in try number(text, .day, digits: 2) }
+        let monthNumber = try month.map { (text: String) throws(EU.ELI.Error) -> Int in try number(text, .month, digits: 2) }
+        let dayNumber = try day.map { (text: String) throws(EU.ELI.Error) -> Int in try number(text, .day, digits: 2) }
         do throws(ISO.`8601`.CalendarDate.Error) {
             return try ISO.`8601`.CalendarDate.Reduced(year: yearNumber, month: monthNumber, day: dayNumber)
         } catch {
@@ -127,8 +127,8 @@ extension ELI.Components {
         }
     }
 
-    private static func number(_ text: String, _ name: ELI.Component.Name, digits: Int) throws(ELI.Error) -> Int {
-        guard text.utf8.count == digits, text.utf8.allSatisfy(ELI.isDigit), let value = Int(text) else {
+    private static func number(_ text: String, _ name: EU.ELI.Component.Name, digits: Int) throws(EU.ELI.Error) -> Int {
+        guard text.utf8.count == digits, text.utf8.allSatisfy(EU.ELI.isDigit), let value = Int(text) else {
             throw .invalid(name, text)
         }
         return value
@@ -136,9 +136,9 @@ extension ELI.Components {
 
     private static func date(
         _ text: String?,
-        _ name: ELI.Component.Name,
-        dates: ELI.Template.Dates
-    ) throws(ELI.Error) -> ISO.`8601`.CalendarDate? {
+        _ name: EU.ELI.Component.Name,
+        dates: EU.ELI.Template.Dates
+    ) throws(EU.ELI.Error) -> ISO.`8601`.CalendarDate? {
         guard let text else { return nil }
         let date =
             switch dates {
@@ -151,8 +151,8 @@ extension ELI.Components {
         return date
     }
 
-    private static func language(_ text: String?) throws(ELI.Error) -> ELI.Language? {
+    private static func language(_ text: String?) throws(EU.ELI.Error) -> EU.ELI.Language? {
         guard let text else { return nil }
-        return try ELI.Language(text)
+        return try EU.ELI.Language(text)
     }
 }

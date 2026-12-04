@@ -1,4 +1,4 @@
-extension ELI.EU {
+extension EU.ELI.Union {
 
     public enum Work: Sendable, Hashable, CaseIterable {
 

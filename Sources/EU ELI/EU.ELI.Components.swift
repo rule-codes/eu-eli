@@ -1,57 +1,57 @@
 public import ISO_8601
 
-extension ELI {
+extension EU.ELI {
 
     public struct Components: Sendable, Hashable {
 
-        public let jurisdiction: ELI.Jurisdiction?
+        public let jurisdiction: Jurisdiction?
 
-        public let agent: ELI.Component.Value?
+        public let agent: Component.Value?
 
-        public let subagent: ELI.Component.Value?
+        public let subagent: Component.Value?
 
         public let date: ISO.`8601`.CalendarDate.Reduced?
 
-        public let type: ELI.Component.Value?
+        public let type: Component.Value?
 
-        public let subtype: ELI.Component.Value?
+        public let subtype: Component.Value?
 
-        public let domain: ELI.Component.Value?
+        public let domain: Component.Value?
 
-        public let naturalIdentifier: ELI.Component.Value?
+        public let naturalIdentifier: Component.Value?
 
-        public let subdivisions: [ELI.Component.Value]
+        public let subdivisions: [Component.Value]
 
         public let pointInTime: ISO.`8601`.CalendarDate?
 
-        public let version: ELI.Component.Value?
+        public let version: Component.Value?
 
-        public let language: ELI.Language?
+        public let language: Language?
 
-        public let format: ELI.Component.Value?
+        public let format: Component.Value?
 
         public let publicationDate: ISO.`8601`.CalendarDate?
 
-        public let sequence: ELI.Component.Value?
+        public let sequence: Component.Value?
 
         public init(
-            jurisdiction: ELI.Jurisdiction? = nil,
-            agent: ELI.Component.Value? = nil,
-            subagent: ELI.Component.Value? = nil,
+            jurisdiction: Jurisdiction? = nil,
+            agent: Component.Value? = nil,
+            subagent: Component.Value? = nil,
             date: ISO.`8601`.CalendarDate.Reduced? = nil,
-            type: ELI.Component.Value? = nil,
-            subtype: ELI.Component.Value? = nil,
-            domain: ELI.Component.Value? = nil,
-            naturalIdentifier: ELI.Component.Value? = nil,
-            subdivisions: [ELI.Component.Value] = [],
+            type: Component.Value? = nil,
+            subtype: Component.Value? = nil,
+            domain: Component.Value? = nil,
+            naturalIdentifier: Component.Value? = nil,
+            subdivisions: [Component.Value] = [],
             pointInTime: ISO.`8601`.CalendarDate? = nil,
-            version: ELI.Component.Value? = nil,
-            language: ELI.Language? = nil,
-            format: ELI.Component.Value? = nil,
+            version: Component.Value? = nil,
+            language: Language? = nil,
+            format: Component.Value? = nil,
             publicationDate: ISO.`8601`.CalendarDate? = nil,
-            sequence: ELI.Component.Value? = nil
-        ) throws(ELI.Error) {
-            let values: [(ELI.Component.Name, ELI.Component.Value?)] = [
+            sequence: Component.Value? = nil
+        ) throws(Error) {
+            let values: [(Component.Name, Component.Value?)] = [
                 (.agent, agent), (.subagent, subagent), (.type, type), (.subtype, subtype), (.domain, domain),
                 (.version, version), (.format, format),
             ]
@@ -61,7 +61,7 @@ extension ELI {
             for subdivision in subdivisions where subdivision.hasParentheses {
                 throw .invalid(.subdivision, subdivision.text)
             }
-            if let sequence, !sequence.text.utf8.allSatisfy(ELI.isDigit) || sequence.text.utf8.allSatisfy({ $0 == UInt8(ascii: "0") }) {
+            if let sequence, !sequence.text.utf8.allSatisfy(isDigit) || sequence.text.utf8.allSatisfy({ $0 == UInt8(ascii: "0") }) {
                 throw .invalid(.sequence, sequence.text)
             }
             self.jurisdiction = jurisdiction
@@ -83,7 +83,7 @@ extension ELI {
     }
 }
 
-extension ELI.Components {
+extension EU.ELI.Components {
 
     public var year: Int? { date?.year }
 
@@ -92,20 +92,20 @@ extension ELI.Components {
     public var day: Int? { date?.day }
 }
 
-extension ELI.Components {
+extension EU.ELI.Components {
 
-    internal func has(_ name: ELI.Component.Name) -> Bool {
+    internal func has(_ name: EU.ELI.Component.Name) -> Bool {
         text(name, dates: .basic) != nil || (name == .subdivision && !subdivisions.isEmpty)
     }
 
-    internal func text(_ name: ELI.Component.Name, dates: ELI.Template.Dates) -> String? {
+    internal func text(_ name: EU.ELI.Component.Name, dates: EU.ELI.Template.Dates) -> String? {
         switch name {
         case .jurisdiction: jurisdiction?.code
         case .agent: agent?.text
         case .subagent: subagent?.text
-        case .year: date.map { ELI.digits($0.year, count: 4) }
-        case .month: date?.month.map { ELI.digits($0, count: 2) }
-        case .day: date?.day.map { ELI.digits($0, count: 2) }
+        case .year: date.map { EU.ELI.digits($0.year, count: 4) }
+        case .month: date?.month.map { EU.ELI.digits($0, count: 2) }
+        case .day: date?.day.map { EU.ELI.digits($0, count: 2) }
         case .type: type?.text
         case .subtype: subtype?.text
         case .domain: domain?.text

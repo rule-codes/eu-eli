@@ -1,6 +1,6 @@
 public import ISO_639
 
-extension ELI {
+extension EU.ELI {
 
     public struct Language: Sendable, Hashable {
 
@@ -8,7 +8,7 @@ extension ELI {
 
         public let iso639: ISO.`639`.LanguageCode
 
-        public init(_ code: some StringProtocol) throws(ELI.Error) {
+        public init(_ code: some StringProtocol) throws(Error) {
             let text = String(code)
             guard text.utf8.allSatisfy({ (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) }) else {
                 throw .invalid(.language, text)
@@ -23,7 +23,7 @@ extension ELI {
     }
 }
 
-extension ELI.Language: CustomStringConvertible {
+extension EU.ELI.Language: CustomStringConvertible {
 
     public var description: String { code }
 }

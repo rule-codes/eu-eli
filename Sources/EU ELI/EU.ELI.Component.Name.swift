@@ -1,4 +1,4 @@
-extension ELI.Component {
+extension EU.ELI.Component {
 
     public enum Name: Sendable, Hashable, CaseIterable {
 
@@ -38,7 +38,7 @@ extension ELI.Component {
     }
 }
 
-extension ELI.Component.Name {
+extension EU.ELI.Component.Name {
 
     public var variable: String {
         switch self {

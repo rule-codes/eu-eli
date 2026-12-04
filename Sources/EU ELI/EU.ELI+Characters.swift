@@ -1,4 +1,4 @@
-extension ELI {
+extension EU.ELI {
 
     internal static func isLetter(_ byte: UInt8) -> Bool {
         (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(byte) || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(byte)

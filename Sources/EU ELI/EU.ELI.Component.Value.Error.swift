@@ -1,4 +1,4 @@
-extension ELI.Component.Value {
+extension EU.ELI.Component.Value {
 
     public enum Error: Swift::Error, Sendable, Equatable {
 

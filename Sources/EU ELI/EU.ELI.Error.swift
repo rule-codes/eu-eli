@@ -1,12 +1,12 @@
-extension ELI {
+extension EU.ELI {
 
     public enum Error: Swift::Error, Sendable, Equatable {
 
-        case missing(ELI.Component.Name)
+        case missing(Component.Name)
 
-        case unexpected(ELI.Component.Name)
+        case unexpected(Component.Name)
 
-        case invalid(ELI.Component.Name, String)
+        case invalid(Component.Name, String)
 
         case base(String)
 

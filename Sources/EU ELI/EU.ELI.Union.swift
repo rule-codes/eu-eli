@@ -1,18 +1,21 @@
 public import RFC_3986
 
-extension ELI {
+extension EU.ELI {
 
-    public enum EU {}
+    public enum Union {}
+
+    @available(*, deprecated, renamed: "Union")
+    public typealias EU = Union
 }
 
-extension ELI.EU {
+extension EU.ELI.Union {
 
     public static let base = IETF.RFC.`3986`.URI(unchecked: "http://data.europa.eu/eli")
 }
 
-extension ELI.EU.Work {
+extension EU.ELI.Union.Work {
 
-    internal var segments: [ELI.Template.Segment] {
+    internal var segments: [EU.ELI.Template.Segment] {
         switch self {
         case .act:
             [.component(.type), .component(.year), .component(.naturalIdentifier), .subdivisions]
@@ -22,17 +25,17 @@ extension ELI.EU.Work {
         }
     }
 
-    internal var versions: [ELI.EU.Version] {
+    internal var versions: [EU.ELI.Union.Version] {
         switch self {
-        case .act: ELI.EU.Version.allCases.filter { $0 != .signature }
-        case .treaty: ELI.EU.Version.allCases
+        case .act: EU.ELI.Union.Version.allCases.filter { $0 != .signature }
+        case .treaty: EU.ELI.Union.Version.allCases
         }
     }
 }
 
-extension ELI.EU.Version {
+extension EU.ELI.Union.Version {
 
-    internal var segments: [ELI.Template.Segment] {
+    internal var segments: [EU.ELI.Template.Segment] {
         switch self {
         case .corrigendumSequence:
             [.literal("corrigendum"), .component(.publicationDate), .component(.sequence), .literal("oj")]
@@ -55,9 +58,9 @@ extension ELI.EU.Version {
     }
 }
 
-extension ELI.EU.Expression {
+extension EU.ELI.Union.Expression {
 
-    internal var segments: [ELI.Template.Segment] {
+    internal var segments: [EU.ELI.Template.Segment] {
         switch self {
         case .work: []
         case .language: [.component(.language)]
@@ -66,40 +69,40 @@ extension ELI.EU.Expression {
     }
 }
 
-extension ELI.Template {
+extension EU.ELI.Template {
 
     public static func eu(
-        _ version: ELI.EU.Version,
-        _ expression: ELI.EU.Expression = .work,
-        of work: ELI.EU.Work = .act
-    ) -> ELI.Template {
-        ELI.Template(
-            unchecked: ELI.EU.base,
+        _ version: EU.ELI.Union.Version,
+        _ expression: EU.ELI.Union.Expression = .work,
+        of work: EU.ELI.Union.Work = .act
+    ) -> EU.ELI.Template {
+        EU.ELI.Template(
+            unchecked: EU.ELI.Union.base,
             segments: work.segments + version.segments + expression.segments,
             dates: .extended
         )
     }
 }
 
-extension ELI.EU {
+extension EU.ELI.Union {
 
-    public static let templates: [ELI.Template] = Work.allCases.flatMap { work in
+    public static let templates: [EU.ELI.Template] = Work.allCases.flatMap { work in
         work.versions.flatMap { version in
-            Expression.allCases.reversed().map { expression in ELI.Template.eu(version, expression, of: work) }
+            Expression.allCases.reversed().map { expression in EU.ELI.Template.eu(version, expression, of: work) }
         }
     }
 }
 
-extension ELI {
+extension EU.ELI {
 
-    public init(eu uri: IETF.RFC.`3986`.URI) throws(ELI.Error) {
-        guard let eli = ELI.EU.match(uri) else {
+    public init(eu uri: IETF.RFC.`3986`.URI) throws(Error) {
+        guard let eli = Union.match(uri) else {
             throw .notEU(uri.value)
         }
         self = eli
     }
 
-    public init(eu text: some StringProtocol) throws(ELI.Error) {
+    public init(eu text: some StringProtocol) throws(Error) {
         let uri: IETF.RFC.`3986`.URI
         do throws(IETF.RFC.`3986`.Error) {
             uri = try IETF.RFC.`3986`.URI(text)
@@ -110,12 +113,12 @@ extension ELI {
     }
 }
 
-extension ELI.EU {
+extension EU.ELI.Union {
 
-    internal static func match(_ uri: IETF.RFC.`3986`.URI) -> ELI? {
+    internal static func match(_ uri: IETF.RFC.`3986`.URI) -> EU.ELI? {
         for template in templates {
-            do throws(ELI.Error) {
-                let eli = try ELI(uri, template: template)
+            do throws(EU.ELI.Error) {
+                let eli = try EU.ELI(uri, template: template)
                 if eli.components.type.map(isType) ?? true, eli.components.subdivisions.allSatisfy(isSubdivision) {
                     return eli
                 }
@@ -126,13 +129,13 @@ extension ELI.EU {
         return nil
     }
 
-    internal static func isSubdivision(_ value: ELI.Component.Value) -> Bool {
+    internal static func isSubdivision(_ value: EU.ELI.Component.Value) -> Bool {
         let parts = value.text.split(separator: "_", maxSplits: 1, omittingEmptySubsequences: false)
         return parts.count == 2 && !parts[0].isEmpty && !parts[1].isEmpty
             && parts[0].utf8.allSatisfy { (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) }
     }
 
-    internal static func isType(_ value: ELI.Component.Value) -> Bool {
+    internal static func isType(_ value: EU.ELI.Component.Value) -> Bool {
         value.text == "C"
             || value.text.utf8.allSatisfy { (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) || $0 == UInt8(ascii: "_") }
     }
