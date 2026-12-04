@@ -39,7 +39,7 @@ let package = Package(
                 .product(name: "ISO 8601", package: "iso-8601"),
                 .product(name: "ISO 639", package: "iso-639"),
                 .product(name: "ISO 3166", package: "iso-3166"),
-                .target(name: "EU ELI")
+                .target(name: "EU ELI"),
             ]
         ),
     ],
