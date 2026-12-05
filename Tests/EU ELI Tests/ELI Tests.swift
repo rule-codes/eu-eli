@@ -2,7 +2,7 @@ import EU_ELI
 import ISO_3166
 import ISO_639
 import ISO_8601
-import RFC_3986
+import IETF_RFC_3986
 import Testing
 
 enum `ELI Tests` {}
