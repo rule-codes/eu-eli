@@ -3,9 +3,6 @@ public import IETF_RFC_3986
 extension EU.ELI {
 
     public enum Union {}
-
-    @available(*, deprecated, renamed: "Union")
-    public typealias EU = Union
 }
 
 extension EU.ELI.Union {

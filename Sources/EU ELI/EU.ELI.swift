@@ -27,6 +27,3 @@ extension EU {
         }
     }
 }
-
-@available(*, deprecated, renamed: "EU.ELI")
-public typealias ELI = EU.ELI
