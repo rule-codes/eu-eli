@@ -4,7 +4,7 @@ Use this package when you build or read a European Legislation Identifier: an HT
 
 ## Laws
 
-- An ELI is a template and its components. The template is a base URI and a sequence of path segments: literals, components and, at most once, a run of subdivisions. `EU.ELI.Template.uriTemplate` is the RFC 6570 template the conclusions describe, and `EU.ELI.uri` expands it with swift-rfc-6570.
+- An ELI is a template and its components. The template is a base URI and a sequence of path segments: literals, components and, at most once, a run of subdivisions. `EU.ELI.Template.uriTemplate` is the RFC 6570 template the conclusions describe, and `EU.ELI.uri` expands it with ietf-rfc-6570.
 - The components are those of the conclusions' template table: jurisdiction, agent, sub-agent, year, month, day, type, sub-type, domain, natural identifier, subdivisions, point in time, version and language, with the EU's format, publication date and sequence. An ELI holds exactly the components its template names: a missing one or an extra one is refused.
 - A component value, `EU.ELI.Component.Value`, is URI unreserved characters and parentheses, and parentheses are allowed only in the natural identifier, as in `445(1)`. A sequence is digits and not zero.
 - Year, month and day are one `` ISO.`8601`.CalendarDate.Reduced ``: the year is four digits and the month and day two, and the calendar must have the date, so `2016/02/30` is refused. A template naming a month names the year, and one naming a day names the month.
