@@ -2,7 +2,7 @@ public import EU
 
 extension EU {
 
-    public struct ELI: Sendable, Hashable {
+    @frozen public struct ELI: Sendable, Hashable {
 
         public let template: Template
 

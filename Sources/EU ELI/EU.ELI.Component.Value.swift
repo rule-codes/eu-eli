@@ -1,6 +1,6 @@
 extension EU.ELI.Component {
 
-    public struct Value: Sendable, Hashable {
+    @frozen public struct Value: Sendable, Hashable {
 
         public let text: String
 

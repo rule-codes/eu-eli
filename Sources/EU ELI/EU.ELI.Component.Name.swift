@@ -1,6 +1,6 @@
 extension EU.ELI.Component {
 
-    public enum Name: Sendable, Hashable, CaseIterable {
+    @frozen public enum Name: Sendable, Hashable, CaseIterable {
 
         case jurisdiction
 

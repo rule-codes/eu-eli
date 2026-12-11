@@ -2,7 +2,7 @@ public import ISO_8601
 
 extension EU.ELI {
 
-    public struct Components: Sendable, Hashable {
+    @frozen public struct Components: Sendable, Hashable {
 
         public let jurisdiction: Jurisdiction?
 

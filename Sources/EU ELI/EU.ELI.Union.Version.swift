@@ -1,6 +1,6 @@
 extension EU.ELI.Union {
 
-    public enum Version: Sendable, Hashable, CaseIterable {
+    @frozen public enum Version: Sendable, Hashable, CaseIterable {
 
         case corrigendumSequence
 

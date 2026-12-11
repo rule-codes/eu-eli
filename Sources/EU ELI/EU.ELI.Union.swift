@@ -2,7 +2,7 @@ public import IETF_RFC_3986
 
 extension EU.ELI {
 
-    public enum Union {}
+    @frozen public enum Union {}
 }
 
 extension EU.ELI.Union {

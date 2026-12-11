@@ -1,6 +1,6 @@
 extension EU.ELI.Template {
 
-    public enum Dates: Sendable, Hashable {
+    @frozen public enum Dates: Sendable, Hashable {
 
         case basic
 

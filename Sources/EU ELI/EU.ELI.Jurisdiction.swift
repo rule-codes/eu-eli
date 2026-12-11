@@ -2,7 +2,7 @@ public import ISO_3166
 
 extension EU.ELI {
 
-    public enum Jurisdiction: Sendable, Hashable {
+    @frozen public enum Jurisdiction: Sendable, Hashable {
 
         case country(ISO.`3166`.Alpha2, code: String)
 

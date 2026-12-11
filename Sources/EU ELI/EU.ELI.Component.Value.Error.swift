@@ -1,6 +1,6 @@
 extension EU.ELI.Component.Value {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Sendable, Equatable {
 
         case invalid(String)
     }
