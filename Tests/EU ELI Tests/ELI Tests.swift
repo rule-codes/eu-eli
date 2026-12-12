@@ -265,4 +265,25 @@ extension `ELI Tests`.Test.`Edge Case` {
             try EU.ELI.Template(base: IETF.RFC.`3986`.URI("http://example.org/eli"), segments: [.component(.year), .component(.year)])
         }
     }
+
+    @Test
+    func `each EU template names its work, version and expression`() throws {
+        #expect(
+            EU.ELI.Template.eu(.consolidated, .languageAndFormat, of: .treaty).description
+                == "http://data.europa.eu/eli/treaty/{+natural_identifier}{/subdivision*}/{+point_in_time}/{+language}/{+format}"
+        )
+        #expect(
+            EU.ELI.Template.eu(.signature, .work, of: .act).description
+                == "http://data.europa.eu/eli/{+type}/{+year}/{+natural_identifier}{/subdivision*}/sign"
+        )
+        var templates: Set<EU.ELI.Template> = []
+        for work in EU.ELI.Union.Work.allCases {
+            for version in EU.ELI.Union.Version.allCases {
+                for expression in EU.ELI.Union.Expression.allCases {
+                    templates.insert(.eu(version, expression, of: work))
+                }
+            }
+        }
+        #expect(templates.count == 36)
+    }
 }

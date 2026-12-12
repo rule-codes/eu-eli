@@ -73,11 +73,57 @@ extension EU.ELI.Template {
         _ expression: EU.ELI.Union.Expression = .work,
         of work: EU.ELI.Union.Work = .act
     ) -> EU.ELI.Template {
-        EU.ELI.Template(
-            unchecked: EU.ELI.Union.base,
-            segments: work.segments + version.segments + expression.segments,
-            dates: .extended
-        )
+        EU.ELI.Union.table[(work.ordinal * 6 + version.ordinal) * 3 + expression.ordinal]
+    }
+}
+
+extension EU.ELI.Union {
+
+    internal static let table: [EU.ELI.Template] = Work.allCases.flatMap { work in
+        Version.allCases.flatMap { version in
+            Expression.allCases.map { expression in
+                EU.ELI.Template(
+                    unchecked: base,
+                    segments: work.segments + version.segments + expression.segments,
+                    dates: .extended
+                )
+            }
+        }
+    }
+}
+
+extension EU.ELI.Union.Work {
+
+    internal var ordinal: Int {
+        switch self {
+        case .act: 0
+        case .treaty: 1
+        }
+    }
+}
+
+extension EU.ELI.Union.Version {
+
+    internal var ordinal: Int {
+        switch self {
+        case .corrigendumSequence: 0
+        case .corrigendum: 1
+        case .officialJournal: 2
+        case .signature: 3
+        case .consolidated: 4
+        case .abstract: 5
+        }
+    }
+}
+
+extension EU.ELI.Union.Expression {
+
+    internal var ordinal: Int {
+        switch self {
+        case .work: 0
+        case .language: 1
+        case .languageAndFormat: 2
+        }
     }
 }
 
