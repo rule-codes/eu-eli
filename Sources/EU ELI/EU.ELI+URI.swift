@@ -120,8 +120,8 @@ extension EU.ELI.Components {
             return try ISO.`8601`.CalendarDate.Reduced(year: yearNumber, month: monthNumber, day: dayNumber)
         } catch {
             switch error {
-            case .monthOutOfRange: throw .invalid(.month, month ?? "")
-            case .dayOutOfRange: throw .invalid(.day, day ?? "")
+            case .monthOutOfRange(let month): throw .invalid(.month, EU.ELI.digits(month, count: 2))
+            case .dayOutOfRange(let day, _, _): throw .invalid(.day, EU.ELI.digits(day, count: 2))
             default: throw .invalid(.year, year)
             }
         }

@@ -95,7 +95,7 @@ extension EU.ELI.Components {
 extension EU.ELI.Components {
 
     internal func has(_ name: EU.ELI.Component.Name) -> Bool {
-        text(name, dates: .basic) != nil || (name == .subdivision && !subdivisions.isEmpty)
+        text(name, dates: .basic) != nil
     }
 
     internal func text(_ name: EU.ELI.Component.Name, dates: EU.ELI.Template.Dates) -> String? {

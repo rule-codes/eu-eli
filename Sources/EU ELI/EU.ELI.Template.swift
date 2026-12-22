@@ -77,7 +77,7 @@ extension EU.ELI.Template {
         do throws(EU.ELI.Error) {
             self = try EU.ELI.Template(base: base, segments: segments, dates: dates)
         } catch {
-            preconditionFailure("the EU's templates are well-formed")
+            preconditionFailure()
         }
     }
 }

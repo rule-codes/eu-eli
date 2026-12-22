@@ -151,6 +151,13 @@ extension `ELI Tests`.Test.Unit {
         #expect(act.description == "https://example.org/eli/LU/loi/a1/20170101/en")
         #expect(try EU.ELI.Jurisdiction("WTO") == .organisation("WTO"))
     }
+
+    @Test
+    func `a component value, a jurisdiction and a language print as they are written in the URI`() throws {
+        #expect("\(try EU.ELI.Component.Value("445(1)"))" == "445(1)")
+        #expect("\(try EU.ELI.Jurisdiction("LU")) \(try EU.ELI.Jurisdiction("WTO"))" == "LU WTO")
+        #expect("\(try EU.ELI.Language("eng"))" == "eng")
+    }
 }
 
 extension `ELI Tests`.Test.`Edge Case` {
@@ -161,6 +168,12 @@ extension `ELI Tests`.Test.`Edge Case` {
             try EU.ELI(
                 template: .eu(.officialJournal),
                 components: EU.ELI.Components(date: ISO.`8601`.CalendarDate.Reduced(year: 2016), type: EU.ELI.Component.Value("reg"))
+            )
+        }
+        #expect(throws: EU.ELI.Error.unexpected(.subdivision)) {
+            try EU.ELI(
+                template: EU.ELI.Template(base: IETF.RFC.`3986`.URI("http://example.org/eli"), segments: [.component(.type)]),
+                components: EU.ELI.Components(type: EU.ELI.Component.Value("reg"), subdivisions: [EU.ELI.Component.Value("art_1")])
             )
         }
         #expect(throws: EU.ELI.Error.unexpected(.language)) {
@@ -197,6 +210,9 @@ extension `ELI Tests`.Test.`Edge Case` {
         )
         #expect(throws: EU.ELI.Error.invalid(.month, "13")) {
             try EU.ELI(IETF.RFC.`3986`.URI("http://legilux.public.lu/eli/loi/2016/13/23/a1"), template: template)
+        }
+        #expect(throws: EU.ELI.Error.invalid(.month, "00")) {
+            try EU.ELI(IETF.RFC.`3986`.URI("http://legilux.public.lu/eli/loi/2016/00/23/a1"), template: template)
         }
         #expect(throws: EU.ELI.Error.invalid(.day, "30")) {
             try EU.ELI(IETF.RFC.`3986`.URI("http://legilux.public.lu/eli/loi/2016/02/30/a1"), template: template)
@@ -253,6 +269,17 @@ extension `ELI Tests`.Test.`Edge Case` {
         }
         #expect(throws: EU.ELI.Error.invalid(.language, "xyz")) {
             try EU.ELI(IETF.RFC.`3986`.URI("http://data.europa.eu/eli/reg/2016/679/oj/xyz"), template: .eu(.officialJournal, .language))
+        }
+    }
+
+    @Test
+    func `a template's base may be a host without a path`() throws {
+        let template = try EU.ELI.Template(base: IETF.RFC.`3986`.URI("http://example.org"), segments: [.component(.type)])
+        let act = try EU.ELI(IETF.RFC.`3986`.URI("http://example.org/reg"), template: template)
+        #expect(act.components.type?.text == "reg")
+        #expect(act.description == "http://example.org/reg")
+        #expect(throws: EU.ELI.Error.segmentCount(0)) {
+            try EU.ELI(IETF.RFC.`3986`.URI("http://example.org"), template: template)
         }
     }
 
