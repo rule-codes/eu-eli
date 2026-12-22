@@ -1,6 +1,6 @@
 extension EU.ELI {
 
-    @frozen public enum Error: Swift::Error, Sendable, Equatable {
+    @frozen public enum Error: Swift::Error, Equatable {
 
         case missing(Component.Name)
 
@@ -19,3 +19,5 @@ extension EU.ELI {
         case notEU(String)
     }
 }
+
+extension EU.ELI.Error: Swift.Hashable {}

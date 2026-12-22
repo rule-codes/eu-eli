@@ -3,7 +3,7 @@ public import IETF_RFC_6570
 
 extension EU.ELI {
 
-    @frozen public struct Template: Sendable, Hashable {
+    @frozen public struct Template: Hashable {
 
         public let base: IETF.RFC.`3986`.URI
 

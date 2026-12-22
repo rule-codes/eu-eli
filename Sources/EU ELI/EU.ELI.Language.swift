@@ -2,7 +2,7 @@ public import ISO_639
 
 extension EU.ELI {
 
-    @frozen public struct Language: Sendable, Hashable {
+    @frozen public struct Language: Hashable {
 
         public let code: String
 

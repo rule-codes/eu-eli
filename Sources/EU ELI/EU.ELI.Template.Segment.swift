@@ -1,6 +1,6 @@
 extension EU.ELI.Template {
 
-    @frozen public enum Segment: Sendable, Hashable {
+    @frozen public enum Segment: Hashable {
 
         case literal(String)
 

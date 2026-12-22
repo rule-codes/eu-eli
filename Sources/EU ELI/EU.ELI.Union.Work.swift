@@ -1,6 +1,6 @@
 extension EU.ELI.Union {
 
-    @frozen public enum Work: Sendable, Hashable, CaseIterable {
+    @frozen public enum Work: Hashable, CaseIterable {
 
         case act
 
