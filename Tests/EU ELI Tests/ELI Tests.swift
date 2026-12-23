@@ -1,8 +1,8 @@
 import EU_ELI
 import IETF_RFC_3986
-import ISO_3166
+import ISO_3166_1
 import ISO_639
-import ISO_8601
+import ISO_8601_1
 import Testing
 
 enum `ELI Tests` {}
@@ -21,7 +21,7 @@ extension `ELI Tests`.Test.Unit {
         let gdpr = try EU.ELI(
             template: .eu(.officialJournal),
             components: EU.ELI.Components(
-                date: ISO.`8601`.CalendarDate.Reduced(year: 2016),
+                date: ISO.`8601`.`1`.CalendarDate.Reduced(year: 2016),
                 type: EU.ELI.Component.Value("reg"),
                 naturalIdentifier: EU.ELI.Component.Value("679")
             )
@@ -94,11 +94,11 @@ extension `ELI Tests`.Test.Unit {
     @Test
     func `the components carry their typed values`() throws {
         let consolidated = try EU.ELI(eu: "http://data.europa.eu/eli/reg/2016/679/2016-05-04/eng/html")
-        #expect(consolidated.components.pointInTime == (try ISO.`8601`.CalendarDate(year: 2016, month: 5, day: 4)))
+        #expect(consolidated.components.pointInTime == (try ISO.`8601`.`1`.CalendarDate(year: 2016, month: 5, day: 4)))
         #expect(consolidated.components.language?.iso639.alpha3 == .eng)
         #expect(consolidated.components.format?.text == "html")
         let corrigendum = try EU.ELI(eu: "http://data.europa.eu/eli/reg/2000/2814/corrigendum/2001-02-23/1/oj")
-        #expect(corrigendum.components.publicationDate == (try ISO.`8601`.CalendarDate(year: 2001, month: 2, day: 23)))
+        #expect(corrigendum.components.publicationDate == (try ISO.`8601`.`1`.CalendarDate(year: 2001, month: 2, day: 23)))
         #expect(corrigendum.components.sequence?.text == "1")
         let article = try EU.ELI(eu: "http://data.europa.eu/eli/dir/2000/31/art_1/par_2/oj")
         #expect(article.components.subdivisions.map(\.text) == ["art_1", "par_2"])
@@ -146,7 +146,7 @@ extension `ELI Tests`.Test.Unit {
         )
         let act = try EU.ELI(IETF.RFC.`3986`.URI("https://example.org/eli/LU/loi/a1/20170101/en"), template: template)
         #expect(act.components.jurisdiction == .country(.lu, code: "LU"))
-        #expect(act.components.pointInTime == (try ISO.`8601`.CalendarDate(year: 2017, month: 1, day: 1)))
+        #expect(act.components.pointInTime == (try ISO.`8601`.`1`.CalendarDate(year: 2017, month: 1, day: 1)))
         #expect(act.components.language?.iso639.alpha2 == .en)
         #expect(act.description == "https://example.org/eli/LU/loi/a1/20170101/en")
         #expect(try EU.ELI.Jurisdiction("WTO") == .organisation("WTO"))
@@ -167,7 +167,7 @@ extension `ELI Tests`.Test.`Edge Case` {
         #expect(throws: EU.ELI.Error.missing(.naturalIdentifier)) {
             try EU.ELI(
                 template: .eu(.officialJournal),
-                components: EU.ELI.Components(date: ISO.`8601`.CalendarDate.Reduced(year: 2016), type: EU.ELI.Component.Value("reg"))
+                components: EU.ELI.Components(date: ISO.`8601`.`1`.CalendarDate.Reduced(year: 2016), type: EU.ELI.Component.Value("reg"))
             )
         }
         #expect(throws: EU.ELI.Error.unexpected(.subdivision)) {
@@ -180,7 +180,7 @@ extension `ELI Tests`.Test.`Edge Case` {
             try EU.ELI(
                 template: .eu(.officialJournal),
                 components: EU.ELI.Components(
-                    date: ISO.`8601`.CalendarDate.Reduced(year: 2016),
+                    date: ISO.`8601`.`1`.CalendarDate.Reduced(year: 2016),
                     type: EU.ELI.Component.Value("reg"),
                     naturalIdentifier: EU.ELI.Component.Value("679"),
                     language: EU.ELI.Language("eng")
@@ -227,7 +227,7 @@ extension `ELI Tests`.Test.`Edge Case` {
             try EU.ELI(
                 template: .eu(.abstract),
                 components: EU.ELI.Components(
-                    date: ISO.`8601`.CalendarDate.Reduced(year: 2016, month: 5),
+                    date: ISO.`8601`.`1`.CalendarDate.Reduced(year: 2016, month: 5),
                     type: EU.ELI.Component.Value("reg"),
                     naturalIdentifier: EU.ELI.Component.Value("679")
                 )

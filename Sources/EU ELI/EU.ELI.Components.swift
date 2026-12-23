@@ -1,4 +1,4 @@
-public import ISO_8601
+public import ISO_8601_1
 
 extension EU.ELI {
 
@@ -10,7 +10,7 @@ extension EU.ELI {
 
         public let subagent: Component.Value?
 
-        public let date: ISO.`8601`.CalendarDate.Reduced?
+        public let date: ISO.`8601`.`1`.CalendarDate.Reduced?
 
         public let type: Component.Value?
 
@@ -22,7 +22,7 @@ extension EU.ELI {
 
         public let subdivisions: [Component.Value]
 
-        public let pointInTime: ISO.`8601`.CalendarDate?
+        public let pointInTime: ISO.`8601`.`1`.CalendarDate?
 
         public let version: Component.Value?
 
@@ -30,7 +30,7 @@ extension EU.ELI {
 
         public let format: Component.Value?
 
-        public let publicationDate: ISO.`8601`.CalendarDate?
+        public let publicationDate: ISO.`8601`.`1`.CalendarDate?
 
         public let sequence: Component.Value?
 
@@ -38,17 +38,17 @@ extension EU.ELI {
             jurisdiction: Jurisdiction? = nil,
             agent: Component.Value? = nil,
             subagent: Component.Value? = nil,
-            date: ISO.`8601`.CalendarDate.Reduced? = nil,
+            date: ISO.`8601`.`1`.CalendarDate.Reduced? = nil,
             type: Component.Value? = nil,
             subtype: Component.Value? = nil,
             domain: Component.Value? = nil,
             naturalIdentifier: Component.Value? = nil,
             subdivisions: [Component.Value] = [],
-            pointInTime: ISO.`8601`.CalendarDate? = nil,
+            pointInTime: ISO.`8601`.`1`.CalendarDate? = nil,
             version: Component.Value? = nil,
             language: Language? = nil,
             format: Component.Value? = nil,
-            publicationDate: ISO.`8601`.CalendarDate? = nil,
+            publicationDate: ISO.`8601`.`1`.CalendarDate? = nil,
             sequence: Component.Value? = nil
         ) throws(Error) {
             let values: [(Component.Name, Component.Value?)] = [

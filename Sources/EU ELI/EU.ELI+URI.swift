@@ -1,6 +1,6 @@
 public import IETF_RFC_3986
 import IETF_RFC_6570
-import ISO_8601
+import ISO_8601_1
 
 extension EU.ELI {
 
@@ -111,13 +111,13 @@ extension EU.ELI.Components {
         return try EU.ELI.Jurisdiction(text)
     }
 
-    private static func date(year: String?, month: String?, day: String?) throws(EU.ELI.Error) -> ISO.`8601`.CalendarDate.Reduced? {
+    private static func date(year: String?, month: String?, day: String?) throws(EU.ELI.Error) -> ISO.`8601`.`1`.CalendarDate.Reduced? {
         guard let year else { return nil }
         let yearNumber = try number(year, .year, digits: 4)
         let monthNumber = try month.map { (text: String) throws(EU.ELI.Error) -> Int in try number(text, .month, digits: 2) }
         let dayNumber = try day.map { (text: String) throws(EU.ELI.Error) -> Int in try number(text, .day, digits: 2) }
-        do throws(ISO.`8601`.CalendarDate.Error) {
-            return try ISO.`8601`.CalendarDate.Reduced(year: yearNumber, month: monthNumber, day: dayNumber)
+        do throws(ISO.`8601`.`1`.CalendarDate.Error) {
+            return try ISO.`8601`.`1`.CalendarDate.Reduced(year: yearNumber, month: monthNumber, day: dayNumber)
         } catch {
             switch error {
             case .monthOutOfRange(let month): throw .invalid(.month, EU.ELI.digits(month, count: 2))
@@ -138,12 +138,12 @@ extension EU.ELI.Components {
         _ text: String?,
         _ name: EU.ELI.Component.Name,
         dates: EU.ELI.Template.Dates
-    ) throws(EU.ELI.Error) -> ISO.`8601`.CalendarDate? {
+    ) throws(EU.ELI.Error) -> ISO.`8601`.`1`.CalendarDate? {
         guard let text else { return nil }
         let date =
             switch dates {
-            case .basic: ISO.`8601`.CalendarDate(basic: text)
-            case .extended: ISO.`8601`.CalendarDate(extended: text)
+            case .basic: ISO.`8601`.`1`.CalendarDate(basic: text)
+            case .extended: ISO.`8601`.`1`.CalendarDate(extended: text)
             }
         guard let date else {
             throw .invalid(name, text)

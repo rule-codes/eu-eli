@@ -1,10 +1,10 @@
-public import ISO_3166
+public import ISO_3166_1
 
 extension EU.ELI {
 
     @frozen public enum Jurisdiction: Hashable {
 
-        case country(ISO.`3166`.Alpha2, code: String)
+        case country(ISO.`3166`.`1`.Alpha2, code: String)
 
         case organisation(String)
     }
@@ -21,8 +21,8 @@ extension EU.ELI.Jurisdiction {
             self = .organisation(text)
             return
         }
-        do throws(ISO.`3166`.Alpha2.Error) {
-            self = .country(try ISO.`3166`.Alpha2(text), code: text)
+        do throws(ISO.`3166`.`1`.Alpha2.Error) {
+            self = .country(try ISO.`3166`.`1`.Alpha2(text), code: text)
         } catch {
             self = .organisation(text)
         }

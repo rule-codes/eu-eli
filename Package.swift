@@ -16,9 +16,9 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/eu", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-6570", branch: "main"),
     ],
@@ -27,9 +27,9 @@ let package = Package(
             name: "EU ELI",
             dependencies: [
                 .product(name: "EU", package: "eu"),
-                .product(name: "ISO 3166", package: "iso-3166"),
+                .product(name: "ISO 3166-1", package: "iso-3166-1"),
                 .product(name: "ISO 639", package: "iso-639"),
-                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ISO 8601-1", package: "iso-8601-1"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 6570", package: "ietf-rfc-6570"),
             ]
@@ -38,9 +38,9 @@ let package = Package(
             name: "EU ELI Tests",
             dependencies: [
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
-                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ISO 8601-1", package: "iso-8601-1"),
                 .product(name: "ISO 639", package: "iso-639"),
-                .product(name: "ISO 3166", package: "iso-3166"),
+                .product(name: "ISO 3166-1", package: "iso-3166-1"),
                 .target(name: "EU ELI"),
             ]
         ),
