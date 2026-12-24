@@ -26,18 +26,20 @@ extension EU.ELI: CustomStringConvertible {
 extension EU.ELI {
 
     public init(_ uri: IETF.RFC.`3986`.URI, template: Template) throws(Error) {
-        let baseSegments = template.base.path?.segments.filter { !$0.isEmpty } ?? []
         guard uri.scheme == template.base.scheme, uri.host == template.base.host, uri.port == template.base.port,
             uri.query == nil, uri.fragment == nil
         else {
             throw .base(uri.value)
         }
         let path = uri.path?.segments ?? []
-        let segments = path.first?.isEmpty == true ? Array(path.dropFirst()) : path
-        guard segments.starts(with: baseSegments) else {
-            throw .base(uri.value)
+        var rest = path[...]
+        if rest.first?.isEmpty == true { rest = rest.dropFirst() }
+        for segment in template.base.path?.segments ?? [] where !segment.isEmpty {
+            guard rest.first == segment else {
+                throw .base(uri.value)
+            }
+            rest = rest.dropFirst()
         }
-        let rest = Array(segments.dropFirst(baseSegments.count))
         let fixed = template.segments.count - (template.hasSubdivisions ? 1 : 0)
         guard template.hasSubdivisions ? rest.count >= fixed : rest.count == fixed else {
             throw .segmentCount(rest.count)
@@ -45,7 +47,7 @@ extension EU.ELI {
         let subdivisionCount = rest.count - fixed
         var values: [Component.Name: String] = [:]
         var subdivisions: [String] = []
-        var index = 0
+        var index = rest.startIndex
         for segment in template.segments {
             switch segment {
             case .literal(let literal):
