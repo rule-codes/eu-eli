@@ -18,7 +18,8 @@ extension EU.ELI {
             segments: [Template.Segment],
             dates: Template.Dates = .basic
         ) throws(Error) {
-            guard base.scheme != nil, base.host != nil, base.query == nil, base.fragment == nil,
+            guard base.scheme != nil, let host = base.host, host != .registeredName(""), base.unheldPort == nil,
+                base.query == nil, base.fragment == nil,
                 !base.value.hasSuffix("/")
             else {
                 throw .base(base.value)

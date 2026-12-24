@@ -314,3 +314,13 @@ extension `ELI Tests`.Test.`Edge Case` {
         #expect(templates.count == 36)
     }
 }
+
+extension `ELI Tests`.Test.`Edge Case` {
+    @Test(arguments: ["https:///eli", "https://example.org:65536/eli"])
+    func `a base needs a host and a port that Port can hold`(text: String) throws {
+        let base = try IETF.RFC.`3986`.URI(text)
+        #expect(throws: EU.ELI.Error.base(text)) {
+            try EU.ELI.Template(base: base, segments: [])
+        }
+    }
+}

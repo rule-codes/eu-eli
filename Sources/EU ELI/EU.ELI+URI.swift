@@ -26,7 +26,7 @@ extension EU.ELI: CustomStringConvertible {
 extension EU.ELI {
 
     public init(_ uri: IETF.RFC.`3986`.URI, template: Template) throws(Error) {
-        guard uri.scheme == template.base.scheme, uri.host == template.base.host, uri.port == template.base.port,
+        guard uri.scheme == template.base.scheme, uri.host == template.base.host, uri.port == template.base.port, uri.unheldPort == nil,
             uri.query == nil, uri.fragment == nil
         else {
             throw .base(uri.value)
