@@ -31,10 +31,10 @@ extension EU.ELI {
         else {
             throw .base(uri.value)
         }
-        let path = uri.path?.segments ?? []
+        let path = uri.path.segments
         var rest = path[...]
         if rest.first?.isEmpty == true { rest = rest.dropFirst() }
-        for segment in template.base.path?.segments ?? [] where !segment.isEmpty {
+        for segment in template.base.path.segments where !segment.isEmpty {
             guard rest.first == segment else {
                 throw .base(uri.value)
             }
