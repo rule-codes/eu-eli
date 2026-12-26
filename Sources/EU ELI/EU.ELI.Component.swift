@@ -1,4 +1,4 @@
 extension EU.ELI {
 
-    @frozen public enum Component {}
+    public enum Component {}
 }
