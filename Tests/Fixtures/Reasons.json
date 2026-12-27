@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/EU ELI/EU.ELI.Template.swift init precondition",
+    "digest": "ab3e1ae2f4a1c3f3-1dc68a9e23bd92cd",
+    "claim": "safe",
+    "reason": "EU.ELI.Union.base is the literal http://data.europa.eu/eli, with a scheme and a host and no port, query, fragment or closing slash. The segments of Work, Version and Expression are literals of letters and components, no combination names a component twice, and none names a month or a day. So no guard of init(base:segments:dates:) throws, and the text it makes holds only that literal, slashes, letters and closed expressions of one Component.Name.variable each.",
+    "writer": 9747
+  },
+  {
+    "place": "Sources/EU ELI/EU.ELI.Template.swift EU.ELI.Template.init unrun",
+    "digest": "11df3d5d9abee3cd",
+    "claim": "unreachable",
+    "reason": "The catch is asked for by the compiler, for init(base:segments:dates:) can fail for a base or segments of a user. EU.ELI.Union.base is the literal http://data.europa.eu/eli, with a scheme and a host and no port, query, fragment or closing slash. The segments of Work, Version and Expression are literals of letters and components, no combination names a component twice, and none names a month or a day. So no guard of init(base:segments:dates:) throws, and the text it makes holds only that literal, slashes, letters and closed expressions of one Component.Name.variable each.",
+    "writer": 9747
+  }
+]

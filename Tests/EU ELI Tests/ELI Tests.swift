@@ -430,3 +430,14 @@ extension `ELI Tests`.Test.`Edge Case` {
         #expect(throws: EU.ELI.Error.notEU("a b")) { try EU.ELI(eu: "a b") }
     }
 }
+
+extension `ELI Tests`.Test.Unit {
+
+    @Test
+    func `a template with a year and a month reads a date without a day`() throws {
+        let template = try EU.ELI.Template(base: IETF.RFC.`3986`.URI("http://example.org"), segments: [.component(.year), .component(.month)])
+        let act = try EU.ELI(IETF.RFC.`3986`.URI("http://example.org/2016/12"), template: template)
+        #expect(act.components.date == (try ISO.`8601`.`1`.CalendarDate.Reduced(year: 2016, month: 12)))
+        #expect(act.description == "http://example.org/2016/12")
+    }
+}
