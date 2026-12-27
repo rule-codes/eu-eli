@@ -9,17 +9,17 @@ extension EU {
         public let components: Components
 
         public init(template: Template, components: Components) throws(Error) {
-            let named = Set(template.names)
             for name in Component.Name.allCases where name != .subdivision {
+                let named = template.segments.contains(.component(name))
                 let present = components.has(name)
-                if named.contains(name), !present {
+                if named, !present {
                     throw .missing(name)
                 }
-                if !named.contains(name), present {
+                if !named, present {
                     throw .unexpected(name)
                 }
             }
-            if !template.hasSubdivisions, !components.subdivisions.isEmpty {
+            if !template.hasSubdivisions, components.has(.subdivision) {
                 throw .unexpected(.subdivision)
             }
             self.template = template

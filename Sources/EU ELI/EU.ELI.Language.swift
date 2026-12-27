@@ -1,3 +1,4 @@
+import ASCII
 public import ISO_639
 
 extension EU.ELI {
@@ -10,7 +11,7 @@ extension EU.ELI {
 
         public init(_ code: some StringProtocol) throws(Error) {
             let text = String(code)
-            guard text.utf8.allSatisfy({ (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) }) else {
+            guard text.utf8.allSatisfy(ASCII.Classification.isLowercase) else {
                 throw .invalid(.language, text)
             }
             do throws(ISO.`639`.Error) {

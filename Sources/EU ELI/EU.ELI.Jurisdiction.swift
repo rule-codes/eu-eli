@@ -1,3 +1,4 @@
+import ASCII
 public import ISO_3166_1
 
 extension EU.ELI {
@@ -14,7 +15,7 @@ extension EU.ELI.Jurisdiction {
 
     public init(_ code: some StringProtocol) throws(EU.ELI.Error) {
         let text = String(code)
-        guard !text.isEmpty, text.utf8.allSatisfy(EU.ELI.isLetter) else {
+        guard !text.isEmpty, text.utf8.allSatisfy(ASCII.Classification.isLetter) else {
             throw .invalid(.jurisdiction, text)
         }
         guard text.utf8.count == 2 else {

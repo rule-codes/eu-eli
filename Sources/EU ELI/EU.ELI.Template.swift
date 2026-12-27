@@ -74,9 +74,13 @@ extension EU.ELI {
 
 extension EU.ELI.Template {
 
-    internal init(unchecked base: IETF.RFC.`3986`.URI, segments: [EU.ELI.Template.Segment], dates: EU.ELI.Template.Dates) {
+    internal init(_ work: EU.ELI.Union.Work, _ version: EU.ELI.Union.Version, _ expression: EU.ELI.Union.Expression) {
         do throws(EU.ELI.Error) {
-            self = try EU.ELI.Template(base: base, segments: segments, dates: dates)
+            self = try EU.ELI.Template(
+                base: EU.ELI.Union.base,
+                segments: work.segments + version.segments + expression.segments,
+                dates: .extended
+            )
         } catch {
             preconditionFailure()
         }

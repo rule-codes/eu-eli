@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "EU ELI", targets: ["EU ELI"])
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
         .package(url: "https://github.com/rule-codes/eu-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-3166-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
@@ -26,6 +27,7 @@ let package = Package(
         .target(
             name: "EU ELI",
             dependencies: [
+                .product(name: "ASCII", package: "ascii"),
                 .product(name: "EU", package: "eu-publications"),
                 .product(name: "ISO 3166-1", package: "iso-3166-1"),
                 .product(name: "ISO 639", package: "iso-639"),

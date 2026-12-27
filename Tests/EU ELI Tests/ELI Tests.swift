@@ -324,3 +324,109 @@ extension `ELI Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `ELI Tests`.Test.Unit {
+
+    @Test
+    func `a template that names every component reads and prints each in its place`() throws {
+        let template = try EU.ELI.Template(
+            base: IETF.RFC.`3986`.URI("https://example.org/eli"),
+            segments: [
+                .component(.jurisdiction), .component(.agent), .component(.subagent), .component(.year), .component(.month),
+                .component(.day), .component(.type), .component(.subtype), .component(.domain), .component(.naturalIdentifier),
+                .subdivisions, .component(.pointInTime), .component(.version), .component(.language), .component(.format),
+                .component(.publicationDate), .component(.sequence),
+            ]
+        )
+        #expect(
+            template.description
+                == "https://example.org/eli/{+jurisdiction}/{+agent}/{+sub_agent}/{+year}/{+month}/{+day}/{+type}/{+sub_type}/{+domain}/{+natural_identifier}{/subdivision*}/{+point_in_time}/{+version}/{+language}/{+format}/{+publication_date}/{+sequence}"
+        )
+        let text = "https://example.org/eli/LU/etat/leg/0987/02/03/loi/org/tax/a(1)/art_1/par_2/20170101/v1/fr/html/20180203/4"
+        let act = try EU.ELI(IETF.RFC.`3986`.URI(text), template: template)
+        #expect(act.description == text)
+        #expect(act.components.subtype?.text == "org")
+        #expect(act.components.domain?.text == "tax")
+        #expect(act.components.subdivisions.map(\.text) == ["art_1", "par_2"])
+        #expect(act.components.date == (try ISO.`8601`.`1`.CalendarDate.Reduced(year: 987, month: 2, day: 3)))
+    }
+
+    @Test
+    func `the literals on both sides of the subdivisions are compared`() throws {
+        let template = EU.ELI.Template.eu(.officialJournal, of: .treaty)
+        #expect(throws: EU.ELI.Error.literal(expected: "treaty", found: "reg")) {
+            try EU.ELI(IETF.RFC.`3986`.URI("http://data.europa.eu/eli/reg/tfeu_2016/art_1/oj"), template: template)
+        }
+        #expect(throws: EU.ELI.Error.literal(expected: "oj", found: "art_2")) {
+            try EU.ELI(IETF.RFC.`3986`.URI("http://data.europa.eu/eli/treaty/tfeu_2016/art_1/art_2"), template: template)
+        }
+    }
+}
+
+extension `ELI Tests`.Test.`Edge Case` {
+
+    @Test
+    func `the path of a base is compared segment by segment, empty segments included`() throws {
+        for text in ["http://data.europa.eu/other/reg/2016/679/oj", "http://data.europa.eu//eli/reg/2016/679/oj", "http://data.europa.eu"] {
+            #expect(throws: EU.ELI.Error.base(text)) {
+                try EU.ELI(IETF.RFC.`3986`.URI(text), template: .eu(.officialJournal))
+            }
+        }
+        let template = try EU.ELI.Template(base: IETF.RFC.`3986`.URI("http://example.org/a//eli"), segments: [.component(.type)])
+        #expect(try EU.ELI(IETF.RFC.`3986`.URI("http://example.org/a//eli/loi"), template: template).description == "http://example.org/a//eli/loi")
+    }
+
+    @Test
+    func `an empty segment is no component value`() {
+        #expect(throws: EU.ELI.Error.invalid(.naturalIdentifier, "")) {
+            try EU.ELI(IETF.RFC.`3986`.URI("http://data.europa.eu/eli/reg/2016//oj"), template: .eu(.officialJournal))
+        }
+        #expect(throws: EU.ELI.Error.invalid(.subdivision, "")) {
+            try EU.ELI(IETF.RFC.`3986`.URI("http://data.europa.eu/eli/reg/2016/679//oj"), template: .eu(.officialJournal))
+        }
+    }
+
+    @Test(arguments: [
+        ("16/12/23", EU.ELI.Error.invalid(.year, "16")),
+        ("2016-12/12/23", .invalid(.year, "2016-12")),
+        ("2016/1/23", .invalid(.month, "1")),
+        ("2016/12-23/23", .invalid(.month, "12-23")),
+        ("2016/12/00", .invalid(.day, "00")),
+        ("2016/12/32", .invalid(.day, "32")),
+        ("2015/02/29", .invalid(.day, "29")),
+    ])
+    func `a year has four digits, and a month and a day two`(path: String, error: EU.ELI.Error) throws {
+        let template = try EU.ELI.Template(
+            base: IETF.RFC.`3986`.URI("http://example.org"),
+            segments: [.component(.year), .component(.month), .component(.day)]
+        )
+        #expect(throws: error) { try EU.ELI(IETF.RFC.`3986`.URI("http://example.org/" + path), template: template) }
+    }
+
+    @Test
+    func `a jurisdiction is letters, and two letters that are no country are an organisation`() throws {
+        #expect(throws: EU.ELI.Error.invalid(.jurisdiction, "L1")) { try EU.ELI.Jurisdiction("L1") }
+        #expect(throws: EU.ELI.Error.invalid(.jurisdiction, "")) { try EU.ELI.Jurisdiction("") }
+        #expect(try EU.ELI.Jurisdiction("XX") == .organisation("XX"))
+    }
+
+    @Test
+    func `a template refuses a literal that is no token, subdivisions named twice and a base that is no URI`() throws {
+        let base = try IETF.RFC.`3986`.URI("http://example.org")
+        #expect(throws: EU.ELI.Error.template("a/b")) { try EU.ELI.Template(base: base, segments: [.literal("a/b")]) }
+        #expect(throws: EU.ELI.Error.template("subdivision")) {
+            try EU.ELI.Template(base: base, segments: [.subdivisions, .subdivisions])
+        }
+        #expect(throws: EU.ELI.Error.template("subdivision")) {
+            try EU.ELI.Template(base: base, segments: [.component(.subdivision)])
+        }
+        #expect(throws: EU.ELI.Error.template("http://example.org/{/{+type}")) {
+            try EU.ELI.Template(base: IETF.RFC.`3986`.URI(unchecked: "http://example.org/{"), segments: [.component(.type)])
+        }
+    }
+
+    @Test
+    func `a text that is no URI is no EU ELI`() {
+        #expect(throws: EU.ELI.Error.notEU("a b")) { try EU.ELI(eu: "a b") }
+    }
+}

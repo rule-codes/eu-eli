@@ -31,42 +31,38 @@ extension EU.ELI {
         else {
             throw .base(uri.value)
         }
+        let base = template.base.path.segments
         let path = uri.path.segments
-        var rest = ArraySlice(path)
-        if rest.first?.isEmpty == true { rest = rest.dropFirst() }
-        for segment in template.base.path.segments where !segment.isEmpty {
-            guard rest.first == segment else {
-                throw .base(uri.value)
-            }
-            rest = rest.dropFirst()
+        guard path.starts(with: base) else {
+            throw .base(uri.value)
         }
+        let rest = path.dropFirst(base.count)
         let fixed = template.segments.count - (template.hasSubdivisions ? 1 : 0)
         guard template.hasSubdivisions ? rest.count >= fixed : rest.count == fixed else {
             throw .segmentCount(rest.count)
         }
-        let subdivisionCount = rest.count - fixed
+        let leading = template.segments.prefix { $0 != .subdivisions }
+        let trailing = template.segments.dropFirst(leading.count).dropFirst()
         var values: [Component.Name: String] = [:]
-        var subdivisions: [String] = []
-        var index = rest.startIndex
-        for segment in template.segments {
-            switch segment {
-            case .literal(let literal):
-                guard rest[index] == literal else {
-                    throw .literal(expected: literal, found: rest[index])
-                }
-                index += 1
-
-            case .component(let name):
-                values[name] = rest[index]
-                index += 1
-
-            case .subdivisions:
-                subdivisions = Array(rest[index..<(index + subdivisionCount)])
-                index += subdivisionCount
-            }
-        }
+        try Self.read(rest, as: leading, into: &values)
+        try Self.read(rest.suffix(trailing.count), as: trailing, into: &values)
+        let subdivisions = rest.dropFirst(leading.count).dropLast(trailing.count)
         let components = try Components.parse(values, subdivisions: subdivisions, dates: template.dates)
         try self.init(template: template, components: components)
+    }
+
+    private static func read(
+        _ texts: ArraySlice<String>,
+        as segments: ArraySlice<Template.Segment>,
+        into values: inout [Component.Name: String]
+    ) throws(Error) {
+        for (segment, text) in zip(segments, texts) {
+            if case .component(let name) = segment {
+                values[name] = text
+            } else if case .literal(let literal) = segment, literal != text {
+                throw .literal(expected: literal, found: text)
+            }
+        }
     }
 }
 
@@ -74,7 +70,7 @@ extension EU.ELI.Components {
 
     internal static func parse(
         _ values: [EU.ELI.Component.Name: String],
-        subdivisions: [String],
+        subdivisions: ArraySlice<String>,
         dates: EU.ELI.Template.Dates
     ) throws(EU.ELI.Error) -> EU.ELI.Components {
         try EU.ELI.Components(
@@ -87,8 +83,7 @@ extension EU.ELI.Components {
             domain: try value(values[.domain], .domain),
             naturalIdentifier: try value(values[.naturalIdentifier], .naturalIdentifier),
             subdivisions: try subdivisions.map { (text: String) throws(EU.ELI.Error) -> EU.ELI.Component.Value in
-                guard let value = try value(text, .subdivision) else { throw .invalid(.subdivision, text) }
-                return value
+                try component(text, .subdivision)
             },
             pointInTime: try date(values[.pointInTime], .pointInTime, dates: dates),
             version: try value(values[.version], .version),
@@ -101,6 +96,10 @@ extension EU.ELI.Components {
 
     private static func value(_ text: String?, _ name: EU.ELI.Component.Name) throws(EU.ELI.Error) -> EU.ELI.Component.Value? {
         guard let text else { return nil }
+        return try component(text, name)
+    }
+
+    private static func component(_ text: String, _ name: EU.ELI.Component.Name) throws(EU.ELI.Error) -> EU.ELI.Component.Value {
         do throws(EU.ELI.Component.Value.Error) {
             return try EU.ELI.Component.Value(text)
         } catch {
@@ -115,25 +114,23 @@ extension EU.ELI.Components {
 
     private static func date(year: String?, month: String?, day: String?) throws(EU.ELI.Error) -> ISO.`8601`.`1`.CalendarDate.Reduced? {
         guard let year else { return nil }
-        let yearNumber = try number(year, .year, digits: 4)
-        let monthNumber = try month.map { (text: String) throws(EU.ELI.Error) -> Int in try number(text, .month, digits: 2) }
-        let dayNumber = try day.map { (text: String) throws(EU.ELI.Error) -> Int in try number(text, .day, digits: 2) }
-        do throws(ISO.`8601`.`1`.CalendarDate.Error) {
-            return try ISO.`8601`.`1`.CalendarDate.Reduced(year: yearNumber, month: monthNumber, day: dayNumber)
-        } catch {
-            switch error {
-            case .monthOutOfRange(let month): throw .invalid(.month, EU.ELI.digits(month, count: 2))
-            case .dayOutOfRange(let day, _, _): throw .invalid(.day, EU.ELI.digits(day, count: 2))
-            default: throw .invalid(.year, year)
-            }
-        }
+        let yearDate = try reduced(year, to: .year, .year, year)
+        guard let month else { return yearDate }
+        let monthDate = try reduced("\(year)-\(month)", to: .month, .month, month)
+        guard let day else { return monthDate }
+        return try reduced("\(year)-\(month)-\(day)", to: .day, .day, day)
     }
 
-    private static func number(_ text: String, _ name: EU.ELI.Component.Name, digits: Int) throws(EU.ELI.Error) -> Int {
-        guard text.utf8.count == digits, text.utf8.allSatisfy(EU.ELI.isDigit), let value = Int(text) else {
-            throw .invalid(name, text)
+    private static func reduced(
+        _ text: String,
+        to precision: ISO.`8601`.`1`.CalendarDate.Reduced.Precision,
+        _ name: EU.ELI.Component.Name,
+        _ written: String
+    ) throws(EU.ELI.Error) -> ISO.`8601`.`1`.CalendarDate.Reduced {
+        guard let date = ISO.`8601`.`1`.CalendarDate.Reduced(extended: text), date.precision == precision else {
+            throw .invalid(name, written)
         }
-        return value
+        return date
     }
 
     private static func date(

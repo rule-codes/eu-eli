@@ -1,22 +1,12 @@
+import IETF_RFC_3986
+
 extension EU.ELI {
-
-    internal static func isLetter(_ byte: UInt8) -> Bool {
-        (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(byte) || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(byte)
-    }
-
-    internal static func isDigit(_ byte: UInt8) -> Bool {
-        (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte)
-    }
-
-    internal static func isUnreserved(_ byte: UInt8) -> Bool {
-        isLetter(byte) || isDigit(byte) || byte == UInt8(ascii: "-") || byte == UInt8(ascii: ".")
-            || byte == UInt8(ascii: "_") || byte == UInt8(ascii: "~")
-    }
 
     internal static func isToken(_ text: some StringProtocol, parentheses: Bool) -> Bool {
         !text.isEmpty
             && text.utf8.allSatisfy {
-                isUnreserved($0) || (parentheses && ($0 == UInt8(ascii: "(") || $0 == UInt8(ascii: ")")))
+                IETF.RFC.`3986`.Grammar.isUnreserved($0)
+                    || (parentheses && ($0 == UInt8(ascii: "(") || $0 == UInt8(ascii: ")")))
             }
     }
 

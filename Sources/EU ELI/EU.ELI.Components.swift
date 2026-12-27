@@ -1,3 +1,4 @@
+import ASCII
 public import ISO_8601_1
 
 extension EU.ELI {
@@ -61,7 +62,7 @@ extension EU.ELI {
             for subdivision in subdivisions where subdivision.hasParentheses {
                 throw .invalid(.subdivision, subdivision.text)
             }
-            if let sequence, !sequence.text.utf8.allSatisfy(isDigit) || sequence.text.utf8.allSatisfy({ $0 == UInt8(ascii: "0") }) {
+            if let sequence, !sequence.text.utf8.allSatisfy(ASCII.Classification.isDigit) || sequence.text.utf8.allSatisfy({ $0 == UInt8(ascii: "0") }) {
                 throw .invalid(.sequence, sequence.text)
             }
             self.jurisdiction = jurisdiction
@@ -110,7 +111,7 @@ extension EU.ELI.Components {
         case .subtype: subtype?.text
         case .domain: domain?.text
         case .naturalIdentifier: naturalIdentifier?.text
-        case .subdivision: nil
+        case .subdivision: subdivisions.isEmpty ? nil : subdivisions.map(\.text).joined(separator: "/")
         case .pointInTime: pointInTime.map { dates == .extended ? $0.extended : $0.basic }
         case .version: version?.text
         case .language: language?.code

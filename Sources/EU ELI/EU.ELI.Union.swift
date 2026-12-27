@@ -1,3 +1,4 @@
+import ASCII
 public import IETF_RFC_3986
 
 extension EU.ELI {
@@ -73,56 +74,16 @@ extension EU.ELI.Template {
         _ expression: EU.ELI.Union.Expression = .work,
         of work: EU.ELI.Union.Work = .act
     ) -> EU.ELI.Template {
-        EU.ELI.Union.table[(work.ordinal * 6 + version.ordinal) * 3 + expression.ordinal]
-    }
-}
-
-extension EU.ELI.Union {
-
-    internal static let table: [EU.ELI.Template] = Work.allCases.flatMap { work in
-        Version.allCases.flatMap { version in
-            Expression.allCases.map { expression in
-                EU.ELI.Template(
-                    unchecked: base,
-                    segments: work.segments + version.segments + expression.segments,
-                    dates: .extended
-                )
-            }
-        }
+        work.table[version][expression]
     }
 }
 
 extension EU.ELI.Union.Work {
 
-    internal var ordinal: Int {
+    internal var table: EU.ELI.Union.Table {
         switch self {
-        case .act: 0
-        case .treaty: 1
-        }
-    }
-}
-
-extension EU.ELI.Union.Version {
-
-    internal var ordinal: Int {
-        switch self {
-        case .corrigendumSequence: 0
-        case .corrigendum: 1
-        case .officialJournal: 2
-        case .signature: 3
-        case .consolidated: 4
-        case .abstract: 5
-        }
-    }
-}
-
-extension EU.ELI.Union.Expression {
-
-    internal var ordinal: Int {
-        switch self {
-        case .work: 0
-        case .language: 1
-        case .languageAndFormat: 2
+        case .act: .act
+        case .treaty: .treaty
         }
     }
 }
@@ -175,11 +136,11 @@ extension EU.ELI.Union {
     internal static func isSubdivision(_ value: EU.ELI.Component.Value) -> Bool {
         let parts = value.text.split(separator: "_", maxSplits: 1, omittingEmptySubsequences: false)
         return parts.count == 2 && !parts[0].isEmpty && !parts[1].isEmpty
-            && parts[0].utf8.allSatisfy { (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) }
+            && parts[0].utf8.allSatisfy(ASCII.Classification.isLowercase)
     }
 
     internal static func isType(_ value: EU.ELI.Component.Value) -> Bool {
         value.text == "C"
-            || value.text.utf8.allSatisfy { (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) || $0 == UInt8(ascii: "_") }
+            || value.text.utf8.allSatisfy { ASCII.Classification.isLowercase($0) || $0 == UInt8(ascii: "_") }
     }
 }
