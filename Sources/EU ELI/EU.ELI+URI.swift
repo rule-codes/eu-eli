@@ -12,7 +12,7 @@ extension EU.ELI {
             }
         }
         if template.hasSubdivisions {
-            variables[Component.Name.subdivision.variable] = .list(components.subdivisions.map(\.text))
+            variables[Component.Name.subdivision.variable] = .list(components.subdivisions.map { $0.text })
         }
         return template.uriTemplate.expand(variables: variables)
     }

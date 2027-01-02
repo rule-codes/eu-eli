@@ -111,7 +111,7 @@ extension EU.ELI.Components {
         case .subtype: subtype?.text
         case .domain: domain?.text
         case .naturalIdentifier: naturalIdentifier?.text
-        case .subdivision: subdivisions.isEmpty ? nil : subdivisions.map(\.text).joined(separator: "/")
+        case .subdivision: subdivisions.isEmpty ? nil : subdivisions.map { $0.text }.joined(separator: "/")
         case .pointInTime: pointInTime.map { dates == .extended ? $0.extended : $0.basic }
         case .version: version?.text
         case .language: language?.code
